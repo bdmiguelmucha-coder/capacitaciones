@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GESTIÓN PÚBLICA EDUCATIVA - Portal de Capacitación</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #0d47a1; /* Azul oscuro profesional */
+            --secondary-color: #1565c0; /* Azul más claro */
+            --accent-color: #ffc107; /* Amarillo para acentos */
+            --light-gray: #f8f9fa;
+            --dark-text: #212529;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--light-gray);
+            color: var(--dark-text);
+        }
+
+        .navbar-custom {
+            background-color: var(--primary-color);
+        }
+
+        .navbar-brand {
+            font-weight: bold;
+            color: white !important;
+        }
+
+        .logo-placeholder {
+            width: 40px;
+            height: 40px;
+            background-color: var(--accent-color);
+            color: var(--primary-color);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+
+        .login-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .login-card {
+            max-width: 500px;
+            width: 100%;
+            padding: 2rem;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            border: none;
+            border-radius: 15px;
+        }
+
+        .view {
+            display: none; /* Oculta todas las vistas por defecto */
+        }
+
+        .main-app-container {
+            display: none; /* Oculto hasta el login */
+        }
+
+        .welcome-screen {
+            text-align: center;
+            padding: 4rem 1rem;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            border-radius: 15px;
+        }
+
+        .course-card {
+            transition: transform 0.2s, box-shadow 0.2s;
+            cursor: pointer;
+        }
+
+        .course-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+        
+        .module-card {
+            border-left: 5px solid var(--secondary-color);
+        }
+
+        .module-locked {
+            border-left-color: #6c757d;
+            background-color: #e9ecef;
+            cursor: not-allowed;
+        }
+        
+        .module-locked .module-title {
+            color: #6c757d;
+        }
+
+        .btn-primary {
+            background-color: var(--secondary-color);
+            border-color: var(--secondary-color);
+        }
+        .btn-primary:hover {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+
+        .progress-bar {
+            background-color: var(--secondary-color);
+        }
+        
+        .nav-link {
+            color: rgba(255,255,255,.8);
+        }
+        .nav-link:hover, .nav-link.active {
+            color: white;
+        }
+
+        .icon-action {
+            font-size: 1.2rem;
+            cursor: pointer;
+            margin: 0 5px;
+        }
+        
+        #exam-questions-container {
+            display: none;
+        }
+        #exam-result-container {
+            display: none;
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- ==================== LOGIN VIEW ==================== -->
+    <div id="login-view" class="container login-container">
+        <div class="card login-card text-center">
+            <div id="login-logo-placeholder" class="logo-placeholder mx-auto mb-3" style="width: 60px; height: 60px; font-size: 1.5rem;">GPE</div>
+            <h1 id="login-company-name" class="h3 mb-2 fw-bold">GESTIÓN PÚBLICA EDUCATIVA</h1>
+            <p id="login-slogan" class="text-muted mb-4">"Capacitación de Excelencia para la Administración Pública"</p>
+            
+            <div class="form-floating mb-3">
+                <input type="text" class="form-control" id="floatingInput" placeholder="Usuario (DNI)">
+                <label for="floatingInput">Usuario (DNI)</label>
+            </div>
+            <div class="form-floating mb-4">
+                <input type="password" class="form-control" id="floatingPassword" placeholder="Contraseña">
+                <label for="floatingPassword">Contraseña</label>
+            </div>
+
+            <p class="text-muted">Simulación: Ingrese como...</p>
+            <div class="d-grid gap-2">
+                <button class="btn btn-primary" onclick="loginAs('student')"><i class="bi bi-person-fill me-2"></i>Estudiante</button>
+                <button class="btn btn-outline-secondary" onclick="loginAs('teacher')"><i class="bi bi-briefcase-fill me-2"></i>Docente</button>
+                <button class="btn btn-outline-dark" onclick="loginAs('admin')"><i class="bi bi-shield-lock-fill me-2"></i>Administrador</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MAIN APP CONTAINER (Hidden by default) ==================== -->
+    <div class="main-app-container">
+        <!-- Navbar -->
+        <nav class="navbar navbar-expand-lg navbar-custom navbar-dark shadow-sm">
+            <div class="container-fluid">
+                <a class="navbar-brand d-flex align-items-center" href="#">
+                    <div id="nav-logo" class="logo-placeholder">GPE</div>
+                    <span id="nav-company-name" class="ms-2">GESTIÓN PÚBLICA EDUCATIVA</span>
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navbarNav">
+                    <ul id="nav-links" class="navbar-nav ms-auto">
+                        <!-- Links se insertan dinámicamente -->
+                    </ul>
+                    <ul class="navbar-nav ms-3">
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" onclick="logout()"><i class="bi bi-box-arrow-right me-2"></i>Salir</a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content Area -->
+        <main class="container mt-4">
+            <!-- ==================== STUDENT VIEWS ==================== -->
+            <div id="student-welcome-view" class="view">
+                <div class="welcome-screen">
+                    <h1 class="display-5 fw-bold">Bienvenido a GESTIÓN PÚBLICA EDUCATIVA</h1>
+                    <p class="lead col-lg-8 mx-auto">Aquí encontrarás cursos diseñados para tu desarrollo profesional en la administración pública. Sigue las instrucciones y prepárate para potenciar tu carrera. Te deseamos mucho éxito en tu examen interactivo.</p>
+                </div>
+                <h2 class="mt-5">Cursos Disponibles</h2>
+                <div id="student-courses-list" class="row g-4 mt-2">
+                    <!-- Cursos del estudiante se insertan aquí -->
+                </div>
+            </div>
+
+            <div id="student-course-detail-view" class="view">
+                <h2 id="student-course-title"></h2>
+                <p>Progreso del curso:</p>
+                <div class="progress mb-4" style="height: 25px;">
+                    <div id="student-course-progress" class="progress-bar" role="progressbar" style="width: 0%;" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">0%</div>
+                </div>
+                <div id="student-modules-list" class="row g-3">
+                    <!-- Módulos se insertan aquí -->
+                </div>
+            </div>
+            
+            <div id="student-module-content-view" class="view">
+                <h2 id="module-content-title"></h2>
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">Material de Estudio</h5>
+                        <p><strong>Video de la clase:</strong></p>
+                        <div class="ratio ratio-16x9 mb-3">
+                            <iframe src="https://www.youtube.com/embed/dQw4w9WgXcQ" title="Video" allowfullscreen></iframe>
+                        </div>
+                        <p><strong>Material de refuerzo:</strong></p>
+                        <ul>
+                            <li><a href="#" onclick="alert('Simulación: Abriendo material de estudio (PPT)...')"><i class="bi bi-file-earmark-ppt-fill text-danger"></i> Presentación del Módulo (PPT)</a></li>
+                            <li><a href="#" onclick="alert('Simulación: Abriendo material de estudio (PDF)...')"><i class="bi bi-file-earmark-pdf-fill text-danger"></i> Documento de Apoyo (PDF)</a></li>
+                        </ul>
+                        <button class="btn btn-primary w-100 mt-3" onclick="showExam()"><i class="bi bi-pencil-square me-2"></i>Rendir Examen del Módulo</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="student-exam-view" class="view">
+                <h2 id="exam-title">Examen del Módulo</h2>
+                <div id="exam-reading-control-container" class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">Control de Lectura</h5>
+                        <p>Por favor, lea atentamente el siguiente texto. Una vez que haga clic en "Iniciar Examen", el texto se ocultará y aparecerán las preguntas.</p>
+                        <div class="p-3 bg-light border rounded mb-3" style="max-height: 200px; overflow-y: auto;">
+                            Este es un texto de ejemplo para el control de lectura. En un caso real, aquí se presentaría un extracto relevante del material de estudio del módulo. El objetivo es evaluar la comprensión del alumno sobre los conceptos clave antes de proceder a las preguntas de opción múltiple. La administración pública moderna requiere de funcionarios capacitados y actualizados en los procedimientos vigentes para garantizar la eficiencia y transparencia del estado.
+                        </div>
+                        <button class="btn btn-primary w-100" onclick="startExam()">Iniciar Examen</button>
+                    </div>
+                </div>
+                <div id="exam-questions-container" class="card mt-3">
+                    <!-- Preguntas del examen -->
+                </div>
+                <div id="exam-result-container" class="card mt-3">
+                     <!-- Resultados del examen -->
+                </div>
+            </div>
+            
+            <div id="student-forums-view" class="view">
+                <h2>Foros de Discusión</h2>
+                <div id="student-forums-list" class="list-group">
+                  <!-- Lista de foros para estudiante -->
+                </div>
+            </div>
+            
+            <div id="student-forum-detail-view" class="view">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h2 id="student-forum-detail-title"></h2>
+                    <button class="btn btn-secondary" onclick="showView('student-forums-view')"><i class="bi bi-arrow-left me-2"></i>Volver a Foros</button>
+                </div>
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <p class="text-muted" id="student-forum-detail-description"></p>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header">Participar en el foro</div>
+                    <div class="card-body">
+                        <textarea class="form-control" rows="4" placeholder="Escriba su respuesta aquí..."></textarea>
+                        <button class="btn btn-primary mt-3" onclick="alert('Simulación: Respuesta publicada exitosamente.')">Publicar Respuesta</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==================== TEACHER VIEWS ==================== -->
+            <div id="teacher-courses-view" class="view">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h2 id="teacher-courses-title">Mis Cursos</h2>
+                    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createCourseModal"><i class="bi bi-plus-circle-fill me-2"></i>Crear Curso</button>
+                </div>
+                <div id="teacher-courses-list" class="row g-4">
+                    <!-- Cursos del docente se insertan aquí -->
+                </div>
+            </div>
+            
+            <div id="teacher-course-detail-view" class="view">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h2 id="teacher-course-detail-title"></h2>
+                    <button class="btn btn-secondary" onclick="showView('teacher-courses-view')"><i class="bi bi-arrow-left me-2"></i>Volver a Mis Cursos</button>
+                </div>
+                <div id="teacher-modules-list" class="list-group">
+                    <!-- Módulos del curso para el docente se insertan aquí -->
+                </div>
+            </div>
+
+            <div id="teacher-reports-view" class="view">
+                <h2>Reporte de Evaluaciones</h2>
+                 <div class="input-group mb-3">
+                    <label class="input-group-text" for="report-course-select">Seleccionar Curso</label>
+                    <select class="form-select" id="report-course-select">
+                      <option selected>Procedimiento Administrativo Sancionador</option>
+                      <option value="1">Procedimiento de Fiscalización y Control</option>
+                    </select>
+                    <button class="btn btn-primary" onclick="generateReport()">Generar Reporte</button>
+                </div>
+                <div id="report-table-container"></div>
+            </div>
+            
+            <div id="teacher-communication-view" class="view">
+                <h2>Comunicación con Alumnos</h2>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-body">
+                                <h5 class="card-title"><i class="bi bi-camera-video-fill me-2"></i>Videoconferencias</h5>
+                                <p>Genere un enlace de videoconferencia y notifique a los alumnos de un curso.</p>
+                                <select class="form-select mb-2" id="video-conf-course-select">
+                                  <option selected>Procedimiento Administrativo Sancionador</option>
+                                </select>
+                                <button class="btn btn-primary w-100" data-bs-toggle="modal" data-bs-target="#videoConferenceModal">Preparar Videoconferencia</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-body">
+                                <h5 class="card-title"><i class="bi bi-envelope-fill me-2"></i>Mensajes Masivos</h5>
+                                <p>Envíe un mensaje masivo por correo a los alumnos de un curso seleccionado.</p>
+                                <select class="form-select mb-2" id="massive-message-course-select">
+                                  <option selected>Procedimiento Administrativo Sancionador</option>
+                                </select>
+                                <button class="btn btn-primary w-100" data-bs-toggle="modal" data-bs-target="#massiveMessageModal">Enviar Mensaje</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="teacher-forums-view" class="view">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h2>Gestión de Foros</h2>
+                    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createForumModal"><i class="bi bi-plus-circle-fill me-2"></i>Crear Foro</button>
+                </div>
+                <div id="teacher-forums-list" class="list-group">
+                  <!-- Lista de foros para docente -->
+                </div>
+            </div>
+
+            <!-- ==================== ADMIN VIEWS ==================== -->
+            <div id="admin-users-view" class="view">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h2>Gestión de Usuarios</h2>
+                    <div>
+                        <button class="btn btn-success" onclick="alert('Simulación: Abriendo diálogo para importar archivo Excel.')"><i class="bi bi-file-earmark-excel-fill me-2"></i>Importar de Excel</button>
+                        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createUserModal"><i class="bi bi-person-plus-fill me-2"></i>Crear Usuario</button>
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover">
+                        <thead class="table-dark">
+                            <tr><th>ID</th><th>Nombre</th><th>DNI</th><th>Rol</th><th>Correo</th><th>Acciones</th></tr>
+                        </thead>
+                        <tbody id="admin-users-table">
+                            <!-- Filas de usuarios se insertan aquí -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <div id="admin-config-view" class="view">
+                <h2>Configuración de la Página</h2>
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">Identidad de la Empresa</h5>
+                        <div class="mb-3">
+                            <label for="config-company-name" class="form-label">Nombre de la Empresa</label>
+                            <input type="text" class="form-control" id="config-company-name" value="GESTIÓN PÚBLICA EDUCATIVA">
+                        </div>
+                        <div class="mb-3">
+                            <label for="config-slogan" class="form-label">Eslogan</label>
+                            <input type="text" class="form-control" id="config-slogan" value="Capacitación de Excelencia para la Administración Pública">
+                        </div>
+                        <div class="mb-3">
+                            <label for="config-logo" class="form-label">Logo</label>
+                            <input class="form-control" type="file" id="config-logo">
+                            <small class="text-muted">Suba un nuevo archivo de imagen para el logo.</small>
+                        </div>
+                        <button class="btn btn-primary" onclick="updateBranding()">Guardar Cambios</button>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+    
+    <!-- ==================== MODALS ==================== -->
+    <!-- Modal Crear Usuario -->
+    <div class="modal fade" id="createUserModal" tabindex="-1">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title">Crear Nuevo Usuario</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body">
+            <form id="createUserForm">
+                <div class="form-floating mb-3">
+                    <input type="text" class="form-control" id="newUserName" placeholder="Nombre completo" required>
+                    <label for="newUserName">Nombre completo</label>
+                </div>
+                <div class="form-floating mb-3">
+                    <input type="text" class="form-control" id="newUserDNI" placeholder="DNI" required>
+                    <label for="newUserDNI">DNI</label>
+                </div>
+                <div class="form-floating mb-3">
+                    <input type="email" class="form-control" id="newUserEmail" placeholder="correo@ejemplo.com" required>
+                    <label for="newUserEmail">Correo Electrónico</label>
+                </div>
+                <div class="form-floating">
+                    <select class="form-select" id="newUserRole" required>
+                      <option value="Estudiante" selected>Estudiante</option>
+                      <option value="Docente">Docente</option>
+                      <option value="Administrador">Administrador</option>
+                    </select>
+                    <label for="newUserRole">Rol</label>
+                </div>
+            </form>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+            <button type="button" class="btn btn-primary" onclick="alert('Simulación: Usuario creado exitosamente.')">Crear Usuario</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal Crear Curso -->
+    <div class="modal fade" id="createCourseModal" tabindex="-1">
+      <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title">Crear Nuevo Curso</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body">
+            <div class="mb-3">
+                <label class="form-label">Nombre del Curso</label>
+                <input type="text" class="form-control">
+            </div>
+            <hr>
+            <h6>Módulos del Curso</h6>
+            <!-- Módulo de ejemplo -->
+            <div class="p-3 border rounded mb-2">
+                <strong>Módulo 1</strong>
+                <input type="text" class="form-control form-control-sm mt-1" placeholder="Nombre del Tema del Módulo 1">
+                <div class="mt-2">
+                    <label class="form-label-sm">Recursos:</label>
+                    <input class="form-control form-control-sm mb-1" type="text" placeholder="Enlace de video (YouTube, Vimeo...)">
+                    <input class="form-control form-control-sm mb-1" type="file" title="Subir PPT">
+                    <input class="form-control form-control-sm" type="file" title="Subir PDF">
+                </div>
+                 <button class="btn btn-sm btn-outline-primary mt-2" onclick="alert('Simulación: Abriendo editor de cuestionarios.')">Generar Cuestionario</button>
+            </div>
+            <!-- Repetir para 5 módulos más -->
+            <p class="text-muted text-center mt-2">... (se agregarían 5 módulos más de la misma forma)</p>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+            <button type="button" class="btn btn-primary" onclick="alert('Simulación: Curso creado exitosamente.')">Guardar Curso</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Modal Modificar Curso -->
+    <div class="modal fade" id="modifyCourseModal" tabindex="-1">
+      <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title">Modificar Curso</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body">
+            <div class="mb-3">
+                <label class="form-label">Nombre del Curso</label>
+                <input type="text" class="form-control" value="Procedimiento Administrativo Sancionador">
+            </div>
+            <hr>
+            <h6>Módulos del Curso (Arrastrar para re-organizar)</h6>
+            <div class="p-3 border rounded mb-2 bg-light">
+                <strong>Módulo 1: Introducción al PAS</strong>
+                <div class="mt-2">
+                    <input class="form-control form-control-sm mb-1" type="text" value="https://youtube.com/...">
+                    <p class="mb-1 small">PPT: intro_pas.pptx <i class="bi bi-pencil-square text-primary icon-action" onclick="alert('Simulación: Cambiando archivo PPT.')"></i></p>
+                    <p class="mb-1 small">PDF: lectura_base.pdf <i class="bi bi-pencil-square text-primary icon-action" onclick="alert('Simulación: Cambiando archivo PDF.')"></i></p>
+                </div>
+                 <button class="btn btn-sm btn-outline-primary mt-2" onclick="alert('Simulación: Abriendo editor de cuestionarios.')">Modificar Cuestionario</button>
+            </div>
+             <div class="p-3 border rounded mb-2">
+                <strong>Módulo 2: Fases del Procedimiento</strong>
+             </div>
+            <p class="text-muted text-center mt-2">... (se mostrarían los 4 módulos restantes)</p>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+            <button type="button" class="btn btn-primary" onclick="alert('Simulación: Curso modificado exitosamente.')">Guardar Cambios</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal Videoconferencia -->
+    <div class="modal fade" id="videoConferenceModal" tabindex="-1">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title">Enviar Enlace de Videoconferencia</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body">
+            <p>Se enviará una notificación a los <strong>10 alumnos</strong> inscritos en "Procedimiento Administrativo Sancionador".</p>
+            <div class="mb-3">
+                <label class="form-label">Enlace de la reunión (Zoom, Meet, etc.)</label>
+                <input type="text" class="form-control" value="https://meet.google.com/xyz-abc-def">
+            </div>
+            <p><strong>Lista de Alumnos:</strong></p>
+            <ul class="list-group" style="max-height: 150px; overflow-y: auto;">
+                <li class="list-group-item">Ana Torres</li>
+                <li class="list-group-item">Carlos Luna</li>
+                <li class="list-group-item">... (8 más)</li>
+            </ul>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+            <button type="button" class="btn btn-primary" onclick="alert('Simulación: Notificaciones enviadas.')"><i class="bi bi-whatsapp me-2"></i>Enviar por WhatsApp/Correo</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Modal Mensaje Masivo -->
+    <div class="modal fade" id="massiveMessageModal" tabindex="-1">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title">Enviar Mensaje Masivo</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body">
+            <p>Se enviará el siguiente mensaje a los <strong>10 alumnos</strong> del curso seleccionado.</p>
+            <textarea class="form-control" rows="5">Estimado(a) alumno(a), le recordamos que tiene disponible nuevo material en el curso. Puede acceder a la plataforma a través del siguiente enlace: [Enlace único del curso]</textarea>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+            <button type="button" class="btn btn-primary" onclick="alert('Simulación: Mensajes masivos enviados.')"><i class="bi bi-send-fill me-2"></i>Enviar Correo Masivo</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Modal Crear Foro -->
+    <div class="modal fade" id="createForumModal" tabindex="-1">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title">Crear Nuevo Foro</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body">
+            <div class="mb-3">
+                <label class="form-label">Tema del Foro</label>
+                <input type="text" class="form-control" placeholder="Ej: Importancia de la Fiscalización">
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Descripción</label>
+                <textarea class="form-control" rows="3"></textarea>
+            </div>
+            <div class="row">
+                <div class="col-6"><label class="form-label">Fecha de Inicio</label><input type="datetime-local" class="form-control"></div>
+                <div class="col-6"><label class="form-label">Fecha de Cierre</label><input type="datetime-local" class="form-control"></div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+            <button type="button" class="btn btn-primary" onclick="alert('Simulación: Foro creado exitosamente.')">Crear Foro</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- Bootstrap JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+    // ==================== SIMULATED DATA ====================
+    const companyData = {
+        name: "GESTIÓN PÚBLICA EDUCATIVA",
+        slogan: "Capacitación de Excelencia para la Administración Pública",
+        logo: "GPE"
+    };
+
+    const studentNames = ["Ana Torres", "Carlos Luna", "Beatriz Ramos", "David Flores", "Elena Soto", "Fernando Gil", "Gloria Paz", "Hugo Vera", "Inés Campos", "Jorge Ríos"];
+
+    const courses = [
+        { id: 1, name: "Procedimiento Administrativo Sancionador", icon: "bi-gavel", students: studentNames },
+        { id: 2, name: "Procedimiento de Fiscalización y Control", icon: "bi-search", students: studentNames },
+        { id: 3, name: "Taller de Gestión Documentaria", icon: "bi-file-earmark-zip-fill", students: studentNames }
+    ];
+    
+    const forums = [
+        { id: 1, title: "Foro 1: Importancia de la Fiscalización", description: "Debate sobre los mecanismos de control más efectivos en la gestión pública actual.", status: "Cierra en 3 días", teacher: "Juan García", responses: 8, pending: 2, active: true},
+        { id: 2, title: "Foro 2: Digitalización de Documentos", description: "¿Cuáles son los principales retos para implementar un sistema de gestión documentaria digital?", status: "Cerrado", teacher: "Juan García", responses: 10, pending: 0, active: false}
+    ];
+
+    const users = [
+        {id: 1, name: "Admin User", dni: "12345678", role: "Administrador", email: "admin@example.com"},
+        {id: 2, name: "Juan García", dni: "87654321", role: "Docente", email: "jgarcia@example.com"},
+        ...studentNames.map((name, index) => ({
+            id: index + 3,
+            name: name,
+            dni: `1000000${index}`,
+            role: "Estudiante",
+            email: `${name.split(' ')[0].toLowerCase()}@example.com`
+        }))
+    ];
+    
+    const examQuestions = [
+        { q: "¿Cuál es el objetivo principal de un procedimiento administrativo sancionador?", a: ["Castigar al infractor", "Garantizar el debido proceso", "Recaudar fondos", "Educar al ciudadano"], correct: 1 },
+        { q: "La fiscalización es una actividad de tipo...", a: ["Preventiva", "Reactiva", "Permanente y planificada", "Ocasional"], correct: 2 },
+        { q: "Un documento se considera 'archivado' cuando...", a: ["Se guarda en una carpeta", "Se finaliza su trámite y se custodia", "Se envía por correo", "Se imprime"], correct: 1 },
+        { q: "¿Qué principio rige la potestad sancionadora del Estado?", a: ["Principio de oportunidad", "Principio de legalidad", "Principio de celeridad", "Principio de confianza"], correct: 1 },
+        { q: "El control gubernamental puede ser...", a: ["Interno y Externo", "Solo Interno", "Solo Externo", "Administrativo y Judicial"], correct: 0 },
+    ];
+
+    let currentRole = null;
+    let currentCourseProgress = 0;
+    const modulesPerCourse = 6;
+
+    // ==================== VIEW MANAGEMENT ====================
+    function showView(viewId) {
+        document.querySelectorAll('.view').forEach(v => v.style.display = 'none');
+        const viewToShow = document.getElementById(viewId);
+        if (viewToShow) {
+            viewToShow.style.display = 'block';
+        }
+    }
+
+    function loginAs(role) {
+        currentRole = role;
+        document.getElementById('login-view').style.display = 'none';
+        document.querySelector('.main-app-container').style.display = 'block';
+        updateNavbar();
+        
+        // Navigate to the default view for the role
+        switch (role) {
+            case 'student':
+                showView('student-welcome-view');
+                renderStudentCourses();
+                break;
+            case 'teacher':
+                showView('teacher-courses-view');
+                renderTeacherContent();
+                break;
+            case 'admin':
+                showView('admin-users-view');
+                renderAdminUsers();
+                break;
+        }
+    }
+
+    function logout() {
+        currentRole = null;
+        document.getElementById('login-view').style.display = 'flex';
+        document.querySelector('.main-app-container').style.display = 'none';
+    }
+
+    function updateNavbar() {
+        const navLinks = document.getElementById('nav-links');
+        navLinks.innerHTML = ''; // Clear existing links
+        let links = [];
+
+        switch (currentRole) {
+            case 'student':
+                links = [
+                    { text: 'Mis Cursos', view: 'student-welcome-view' },
+                    { text: 'Foros', view: 'student-forums-view', action: renderStudentForums }
+                ];
+                break;
+            case 'teacher':
+                links = [
+                    { text: 'Mis Cursos', view: 'teacher-courses-view', action: renderTeacherContent },
+                    { text: 'Reportes', view: 'teacher-reports-view' },
+                    { text: 'Comunicación', view: 'teacher-communication-view' },
+                    { text: 'Foros', view: 'teacher-forums-view', action: renderTeacherForums }
+                ];
+                break;
+            case 'admin':
+                links = [
+                    { text: 'Gestión de Usuarios', view: 'admin-users-view' },
+                    { text: 'Gestión de Cursos', view: 'teacher-courses-view', action: () => { document.getElementById('teacher-courses-title').innerText = "Gestión de Cursos (Admin)"; renderTeacherCourses(true); } },
+                    { text: 'Reportes', view: 'teacher-reports-view' }, // Re-using
+                    { text: 'Configuración', view: 'admin-config-view' }
+                ];
+                break;
+        }
+
+        links.forEach(link => {
+            const li = document.createElement('li');
+            li.className = 'nav-item';
+            const a = document.createElement('a');
+            a.className = 'nav-link';
+            a.href = '#';
+            a.innerText = link.text;
+            a.onclick = () => {
+                if(link.action) link.action();
+                showView(link.view);
+            };
+            li.appendChild(a);
+            navLinks.appendChild(li);
+        });
+    }
+    
+    // ==================== DYNAMIC CONTENT RENDERING ====================
+    function renderStudentCourses() {
+        const list = document.getElementById('student-courses-list');
+        list.innerHTML = '';
+        courses.forEach(course => {
+            list.innerHTML += `
+                <div class="col-md-4">
+                    <div class="card course-card h-100" onclick="showCourseDetail(${course.id})">
+                        <div class="card-body text-center">
+                            <i class="${course.icon} display-4 text-primary mb-3"></i>
+                            <h5 class="card-title">${course.name}</h5>
+                            <span class="badge bg-primary">Inscrito</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+        });
+    }
+    
+    function renderTeacherContent() {
+        document.getElementById('teacher-courses-title').innerText = "Mis Cursos";
+        renderTeacherCourses();
+    }
+
+    function renderTeacherCourses(allCourses = false) {
+        const list = document.getElementById('teacher-courses-list');
+        list.innerHTML = '';
+        const coursesToShow = allCourses ? courses : courses.slice(0, 2); // Admin sees all, teacher only 2
+        coursesToShow.forEach(course => { 
+             list.innerHTML += `
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <h5 class="card-title">${course.name}</h5>
+                                <div>
+                                    <i class="bi bi-pencil-square text-primary icon-action" title="Modificar" data-bs-toggle="modal" data-bs-target="#modifyCourseModal"></i>
+                                    <i class="bi bi-trash text-danger icon-action" title="Eliminar" onclick="alert('Simulación: Curso eliminado.')"></i>
+                                </div>
+                            </div>
+                            <p class="card-text">Alumnos inscritos: ${course.students.length}</p>
+                            <button class="btn btn-sm btn-outline-primary" onclick="showTeacherCourseDetail(${course.id})">Ver Módulos</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        });
+    }
+    
+    function renderAdminUsers() {
+        const tableBody = document.getElementById('admin-users-table');
+        tableBody.innerHTML = '';
+        users.forEach(user => {
+            tableBody.innerHTML += `
+                <tr>
+                    <td>${user.id}</td>
+                    <td>${user.name}</td>
+                    <td>${user.dni}</td>
+                    <td><span class="badge bg-${user.role === 'Administrador' ? 'danger' : user.role === 'Docente' ? 'info' : 'secondary'}">${user.role}</span></td>
+                    <td>${user.email}</td>
+                    <td>
+                        <i class="bi bi-pencil-square text-primary icon-action" title="Editar" onclick="alert('Simulación: Abriendo editor para usuario ${user.id}.')"></i>
+                        <i class="bi bi-trash text-danger icon-action" title="Eliminar" onclick="alert('Simulación: Usuario ${user.id} eliminado.')"></i>
+                    </td>
+                </tr>
+            `;
+        });
+    }
+
+    function showCourseDetail(courseId) {
+        const course = courses.find(c => c.id === courseId);
+        document.getElementById('student-course-title').innerText = course.name;
+        updateProgressBar(0); // Reset progress on course view
+        
+        const modulesList = document.getElementById('student-modules-list');
+        modulesList.innerHTML = '';
+        for (let i = 1; i <= modulesPerCourse; i++) {
+            const isLocked = i > 1; // Lock all but the first initially
+            modulesList.innerHTML += `
+                <div class="col-md-6">
+                    <div id="module-card-${i}" class="card module-card ${isLocked ? 'module-locked' : ''}" onclick="${isLocked ? '' : `showModuleContent(${i})`}">
+                        <div class="card-body">
+                            <h6 class="module-title"><i class="bi ${isLocked ? 'bi-lock-fill' : 'bi-unlock-fill'} me-2"></i>Módulo ${i}: Tema de Ejemplo ${i}</h6>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+        showView('student-course-detail-view');
+    }
+
+    function showTeacherCourseDetail(courseId) {
+        const course = courses.find(c => c.id === courseId);
+        document.getElementById('teacher-course-detail-title').innerText = `Módulos de: ${course.name}`;
+        const modulesList = document.getElementById('teacher-modules-list');
+        modulesList.innerHTML = '';
+        for (let i = 1; i <= modulesPerCourse; i++) {
+            modulesList.innerHTML += `
+                <div class="list-group-item d-flex justify-content-between align-items-center">
+                    Módulo ${i}: Tema de Ejemplo ${i}
+                    <span>
+                        <i class="bi bi-pencil-square text-primary icon-action" title="Editar Módulo" onclick="alert('Simulación: Editando módulo ${i}.')"></i>
+                        <i class="bi bi-trash text-danger icon-action" title="Eliminar Módulo" onclick="alert('Simulación: Módulo ${i} eliminado.')"></i>
+                    </span>
+                </div>
+            `;
+        }
+        showView('teacher-course-detail-view');
+    }
+    
+    function showModuleContent(moduleId) {
+        document.getElementById('module-content-title').innerText = `Módulo ${moduleId}: Contenido`;
+        document.getElementById('exam-title').innerText = `Examen del Módulo ${moduleId}`;
+        
+        // Reset exam view
+        document.getElementById('exam-reading-control-container').style.display = 'block';
+        document.getElementById('exam-questions-container').style.display = 'none';
+        document.getElementById('exam-result-container').style.display = 'none';
+        
+        showView('student-module-content-view');
+    }
+    
+    function generateReport() {
+        const container = document.getElementById('report-table-container');
+        let table = `
+            <h4 class="mt-4">Reporte para: Procedimiento Administrativo Sancionador</h4>
+            <p>Fecha de corte: ${new Date().toLocaleDateString()}</p>
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Alumno</th>
+                            <th>Módulo 1</th>
+                            <th>Módulo 2</th>
+                            <th>Módulo 3</th>
+                            <th>Módulo 4</th>
+                            <th>Módulo 5</th>
+                            <th>Módulo 6</th>
+                            <th>Promedio Final</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+        `;
+        studentNames.forEach(name => {
+            const grades = Array.from({length: 6}, () => Math.floor(Math.random() * 7) + 13); // Notas entre 13 y 19
+            const avg = (grades.reduce((a, b) => a + b, 0) / grades.length).toFixed(2);
+            table += `
+                <tr>
+                    <td>${name}</td>
+                    ${grades.map(g => `<td>${g}</td>`).join('')}
+                    <td><strong>${avg}</strong></td>
+                </tr>
+            `;
+        });
+        table += `
+                    </tbody>
+                </table>
+            </div>
+            <button class="btn btn-success" onclick="alert('Simulación: Reporte exportado a Excel.')"><i class="bi bi-download me-2"></i>Exportar a Excel</button>
+        `;
+        container.innerHTML = table;
+    }
+    
+    function updateBranding() {
+        const newName = document.getElementById('config-company-name').value;
+        const newSlogan = document.getElementById('config-slogan').value;
+        
+        companyData.name = newName;
+        companyData.slogan = newSlogan;
+        
+        document.getElementById('login-company-name').innerText = newName;
+        document.getElementById('nav-company-name').innerText = newName;
+        document.getElementById('login-slogan').innerText = `"${newSlogan}"`;
+        
+        alert('La información de la empresa ha sido actualizada.');
+    }
+
+    // ==================== FORUM LOGIC ====================
+    function renderStudentForums() {
+        const list = document.getElementById('student-forums-list');
+        list.innerHTML = '';
+        forums.forEach(forum => {
+            list.innerHTML += `
+                <a href="#" onclick="showForumDetail(${forum.id})" class="list-group-item list-group-item-action">
+                    <div class="d-flex w-100 justify-content-between">
+                      <h5 class="mb-1">${forum.title}</h5>
+                      <small class="${forum.active ? 'text-muted' : 'text-danger'}">${forum.status}</small>
+                    </div>
+                    <p class="mb-1">${forum.description}</p>
+                    <small>Docente: ${forum.teacher}</small>
+                </a>
+            `;
+        });
+    }
+
+    function renderTeacherForums() {
+        const list = document.getElementById('teacher-forums-list');
+        list.innerHTML = '';
+        forums.forEach(forum => {
+            list.innerHTML += `
+                <div class="list-group-item">
+                    <div class="d-flex w-100 justify-content-between">
+                      <h5 class="mb-1">${forum.title}</h5>
+                      <small class="${forum.active ? 'text-success' : 'text-danger'}">${forum.active ? 'Activo' : 'Cerrado'}</small>
+                    </div>
+                    <p class="mb-1">Respuestas: ${forum.responses}/10. Calificaciones pendientes: ${forum.pending}.</p>
+                    <button class="btn btn-sm btn-outline-primary mt-2" onclick="alert('Simulación: Abriendo panel de calificación para el foro ${forum.id}.')">Ver y Calificar Respuestas</button>
+                </div>
+            `;
+        });
+    }
+
+    function showForumDetail(forumId) {
+        const forum = forums.find(f => f.id === forumId);
+        document.getElementById('student-forum-detail-title').innerText = forum.title;
+        document.getElementById('student-forum-detail-description').innerText = forum.description;
+        showView('student-forum-detail-view');
+    }
+
+    // ==================== EXAM LOGIC ====================
+    function showExam() {
+        showView('student-exam-view');
+    }
+
+    function startExam() {
+        document.getElementById('exam-reading-control-container').style.display = 'none';
+        const questionsContainer = document.getElementById('exam-questions-container');
+        
+        let questionsHTML = `
+            <div class="card-body">
+                <h5 class="card-title">Preguntas de Opción Múltiple</h5>
+                <form id="exam-form">
+        `;
+        examQuestions.forEach((item, index) => {
+            questionsHTML += `
+                <div class="mb-4">
+                    <p><strong>${index + 1}. ${item.q}</strong></p>
+                    ${item.a.map((option, i) => `
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="question${index}" id="q${index}o${i}" value="${i}">
+                            <label class="form-check-label" for="q${index}o${i}">${option}</label>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        });
+        questionsHTML += `
+                    <button type="button" class="btn btn-success w-100" onclick="submitExam()">Finalizar Examen</button>
+                </form>
+            </div>
+        `;
+        questionsContainer.innerHTML = questionsHTML;
+        questionsContainer.style.display = 'block';
+    }
+
+    function submitExam() {
+        const form = document.getElementById('exam-form');
+        let score = 0;
+        let resultsHTML = '<div class="card-body">';
+        
+        examQuestions.forEach((item, index) => {
+            const selected = form.querySelector(`input[name="question${index}"]:checked`);
+            if (selected && parseInt(selected.value) === item.correct) {
+                score++;
+                resultsHTML += `<p><i class="bi bi-check-circle-fill text-success"></i> <strong>Pregunta ${index + 1}:</strong> Correcta.</p>`;
+            } else {
+                resultsHTML += `<p><i class="bi bi-x-circle-fill text-danger"></i> <strong>Pregunta ${index + 1}:</strong> Incorrecta. (Respuesta correcta: ${item.a[item.correct]})</p>`;
+            }
+        });
+
+        const finalGrade = (score / examQuestions.length) * 20;
+        
+        resultsHTML = `
+            <div class="card-body text-center">
+                <h5 class="card-title">Resultados de la Evaluación</h5>
+                <h3 class="display-4 fw-bold ${finalGrade >= 14 ? 'text-success' : 'text-danger'}">${finalGrade.toFixed(2)}</h3>
+                <p class="lead">Tu nota final es ${finalGrade.toFixed(2)} sobre 20.</p>
+                <hr>
+                <div class="text-start">${resultsHTML.substring(21)}</div> <!-- Remove initial div tag -->
+        `;
+
+        if (finalGrade >= 14) {
+            resultsHTML += `<p class="mt-3 alert alert-success">¡Felicidades! Ha aprobado este módulo. Ahora puede continuar con el siguiente.</p>`;
+            currentCourseProgress += (100 / modulesPerCourse);
+            updateProgressBar(currentCourseProgress);
+            unlockNextModule();
+        } else {
+            resultsHTML += `<p class="mt-3 alert alert-danger">No alcanzó el puntaje mínimo de 14. Por favor, repase el material y vuelva a intentarlo.</p>`;
+        }
+        
+        resultsHTML += `<button class="btn btn-secondary mt-2" onclick="showView('student-course-detail-view')">Volver a los Módulos</button></div>`;
+
+        document.getElementById('exam-questions-container').style.display = 'none';
+        document.getElementById('exam-result-container').innerHTML = resultsHTML;
+        document.getElementById('exam-result-container').style.display = 'block';
+    }
+    
+    function updateProgressBar(percentage) {
+        const bar = document.getElementById('student-course-progress');
+        const p = Math.min(100, Math.round(percentage));
+        bar.style.width = `${p}%`;
+        bar.setAttribute('aria-valuenow', p);
+        bar.innerText = `${p}%`;
+    }
+    
+    function unlockNextModule() {
+        const nextModuleNumber = (currentCourseProgress / (100 / modulesPerCourse)) + 1;
+        if (nextModuleNumber > modulesPerCourse) return; // All unlocked
+        
+        const nextModuleCard = document.getElementById(`module-card-${nextModuleNumber}`);
+        if (nextModuleCard) {
+            nextModuleCard.classList.remove('module-locked');
+            nextModuleCard.setAttribute('onclick', `showModuleContent(${nextModuleNumber})`);
+            const icon = nextModuleCard.querySelector('i');
+            icon.classList.remove('bi-lock-fill');
+            icon.classList.add('bi-unlock-fill');
+        }
+    }
+
+    </script>
+
+</body>
+</html>
